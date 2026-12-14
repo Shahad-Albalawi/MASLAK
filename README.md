@@ -1,83 +1,135 @@
-# MASLK (مسلك): AI smart study room
+# MASLK (مسلك): AI Smart Study Room
 
-Samsung Innovation Campus, AI Capstone, Group 19. Live site: **https://maslak-ai.vercel.app** · study room: https://maslak-ai.vercel.app/student/study-room
+**An AI study companion that uses your laptop camera to notice when you lose focus, and gently brings you back, without any video ever leaving your device.**
 
-The study room uses the laptop camera to estimate whether a student is focused, using the phone, distracted or drowsy, and plays the student's own alert sound. The camera is optional and every model runs in the browser: no video or image leaves the device.
+🔗 **Live demo:** https://maslak-ai.vercel.app · **Study room:** https://maslak-ai.vercel.app/student/study-room
 
-| Part | Where |
-|---|---|
-| Camera pipeline (MediaPipe landmarks, eye-state CNN + PERCLOS, YOLO11n phone detector, focus Random Forest, study-room rules) | `src/lib/vision/` |
-| Study-room page, alerts, session history, evaluation mode | `src/components/StudyRoom.tsx`, `src/lib/focusAlert.ts`, `src/lib/evalReport.ts` |
-| Exported models used by the browser | `public/models/` |
-| Accounts and database rules (Supabase) | `src/lib/cloud/`, `supabase/` |
-
-Training and evaluation of the models: https://github.com/JoudAlkuraythi/maslak-focus-evaluation · data cleaning and EDA: https://github.com/heshay/capstone-data
-
-Run: `npm ci`, then `npm run dev`, and open http://localhost:3000/student/study-room. Tests: `node --test` on the `*.test.ts` files (the browser port is checked against the Python models with fixtures).
+Samsung Innovation Campus, AI Capstone Project, Group 19.
 
 ---
 
-# مسلك — نموذج أولي
+## The problem
 
-منصة تحوّل تعلّم الطالب إلى مهارات مثبتة بالأدلة، وتطابقه مع مشاريع شركات مدفوعة. نموذج أولي عربي (RTL) ببيانات وهمية.
+Students lose a lot of study time without noticing: a quick look at the phone turns into twenty minutes, attention drifts away from the screen, or tiredness sets in and reading stops being useful. Most focus apps are only timers, and they cannot tell whether you are actually studying.
 
-## التشغيل
+## The solution
+
+MASLK's study room watches for the signs of lost focus in real time and alerts the student with a sound they chose themselves. While a session runs, it estimates one of these states:
+
+| State | What it means |
+|---|---|
+| 🟢 **Focused** | Looking at the screen or studying at the desk |
+| 📱 **Phone** | A phone is in the student's hand |
+| 👀 **Distracted** | Attention has been away from the study material for most of the last few seconds |
+| 😴 **Drowsy** | The eyes stay closed too often (measured with PERCLOS) |
+| 🚶 **Away** | No face or hands in view |
+
+At the end of a session the student gets a summary (focused time, distractions and alerts) and can follow their progress across sessions.
+
+## Privacy first
+
+- **The camera is optional**, and it is really switched off when the session ends.
+- **Every AI model runs inside the browser.** No video or image is uploaded to any server.
+- Only numeric session summaries are saved, and only for the student who owns them.
+- The interface presents its results as an *estimate*, not a judgement.
+
+---
+
+## How it works
+
+```
+Laptop camera
+     │
+     ▼
+MediaPipe ──► face landmarks, eyes, gaze direction, head pose, hands
+     │
+     ├──► Eye-state CNN (ONNX) ──► PERCLOS over 30 s ──────────► Drowsy
+     ├──► YOLO11n phone detector (ONNX, in a Web Worker) ──────► Phone
+     └──► Random Forest focus model (22 features) ──┐
+                                                    ▼
+                                 Study-room rules (head pose, gaze,
+                                 writing at the desk, time windows)
+                                                    │
+                                                    ▼
+                                 Focus state ──► Alert sound + session summary
+```
+
+| Component | Model / technique | Details |
+|---|---|---|
+| Face, eyes, gaze, head pose, hands | **MediaPipe Tasks Vision** | Calibrates to each user's own "looking at the screen" position during the first frames |
+| Drowsiness | **CNN eye-state classifier** + **PERCLOS** | 64×64 grayscale eye crops; eye threshold 0.50, 30 s window, drowsy above 0.20. The thresholds were chosen from our own webcam recordings |
+| Phone use | **YOLO11n** object detector | Detects the phone and the head, runs twice per second in a Web Worker so the page stays smooth |
+| Focus | **Random Forest** (scikit-learn) | 22 input features, decision threshold 0.42, combined with study-room rules so that looking down at notes is not counted as distraction |
+
+### From Python to the browser
+
+The models were trained in Python (PyTorch, Ultralytics YOLO and scikit-learn) and then exported to run on the client:
+
+- The CNN and YOLO models were exported to **ONNX** and run with **ONNX Runtime Web**.
+- The Random Forest was exported to **JSON** and is evaluated by a small TypeScript implementation.
+
+To be sure the browser version behaves exactly like the original Python code, the test suite compares the two using fixtures generated from the Python pipeline:
+
+- The Random Forest gives the same probabilities as scikit-learn (difference below 1e-7) and the same decision on 1,000 rows.
+- The eye crop, grayscale conversion and 64×64 resize produce identical pixels to OpenCV and Pillow.
+- The ONNX eye model matches PyTorch exactly, and the ONNX YOLO model matches the original weights on the same image.
+- PERCLOS, gaze direction, head pose (OpenCV `solvePnP`) and the final study-room decision all give the same results.
+
+---
+
+## Features
+
+- 🎥 **Smart study room** with real-time focus estimation
+- 🔔 **Custom alerts:** the student picks their own sounds and the delay before an alert plays
+- 📊 **Session history and summaries** (numbers only)
+- 🧪 **Evaluation mode** for recording sessions and measuring the models' accuracy
+- 🌍 **Study Travel:** a 3D globe that turns study time into a journey around the world
+- 👤 **Accounts (optional):** signed-in students' data follows them to any device, protected by row-level security in Supabase
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS |
+| AI in the browser | MediaPipe Tasks Vision, ONNX Runtime Web, Web Workers |
+| Model training | Python, PyTorch, Ultralytics YOLO11, scikit-learn, OpenCV |
+| 3D | Three.js |
+| Backend and data | Supabase (Auth and Postgres with row-level security) |
+| Deployment | Vercel |
+
+---
+
+## Run it locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-ثم افتحوا http://localhost:3000
+Then open http://localhost:3000/student/study-room and allow camera access.
 
-## الرحلة الكاملة (بالترتيب)
+**Optional:** copy `.env.example` to `.env.local` and add Supabase keys to enable accounts. The study room works without them.
 
-| الخطوة | الصفحة |
+**Tests** (Node.js 22.18 or newer):
+
+```bash
+node --test src/lib/*.test.ts src/lib/vision/*.test.ts
+```
+
+## Project structure
+
+| Part | Location |
 |---|---|
-| الصفحة الرئيسية | `/` |
-| التسجيل (7 خطوات تنتهي بنقطة بداية مؤشر الجاهزية) | `/onboarding` |
-| لوحة الطالب | `/student` |
-| مسار التعلّم: 6 كورسات يوتيوب، كويز بعد كل فيديو، واختبار عملي لكل كورس | `/student/learn` ← `/student/learn/sql` ← `/student/learn/sql/practical` |
-| تحدٍّ تجريبي في بيئة التقييم الآمنة | `/student/challenge` |
-| بيئة التقييم الآمنة + المساعد الذكي | `/student/assessment` |
-| ملف المهارات المثبت بالأدلة (+ كما تراه الشركات) | `/student/profile` |
-| مؤشر الجاهزية | `/student/readiness` |
-| محاكاة: ماذا لو؟ | `/student/simulate` |
-| سوق المشاريع ← تفاصيل المشروع | `/student/market` ← `/student/market/sales-dashboard` |
-| تكوين الفريق | `/student/team` |
-| مساحة المشروع | `/student/workspace` |
-| الشركة: نشر مشروع ← المطابقة ← مراجعة التسليم | `/company/post` ← `/company/matches` ← `/company/review` |
-| التقييم وتحديث المهارات | `/student/feedback` |
-| الأرباح | `/student/earnings` |
-| الاشتراك (خطتان + المجاني، تفعيل تجريبي بلا دفع) | `/student/subscription` |
-| المشرف: لوحة المحاكاة، أوزان التقييم، سجلات المساعد، المسارات والمستخدمون | `/admin` · `/admin/weights` · `/admin/ai-logs` · `/admin/content` |
+| Camera pipeline (MediaPipe, eye model + PERCLOS, YOLO, Random Forest, study-room rules) | `src/lib/vision/` |
+| Study-room page, alerts, session history, evaluation mode | `src/components/StudyRoom.tsx`, `src/lib/focusAlert.ts`, `src/lib/evalReport.ts` |
+| Exported models used in the browser | `public/models/` |
+| Accounts and database rules | `src/lib/cloud/`, `supabase/` |
 
-## أين المنطق؟
+## Related repositories
 
-- `src/lib/scoring.ts` — محرك واحد لكل الأرقام: درجة المهارة، الجاهزية، التوافق، تكوين الفريق، المحاكاة.
-- `src/lib/data.ts` — البيانات الوهمية (الأدلة، الطلاب، المشاريع، الأدوار).
-- `src/lib/synthetic.ts` — مجتمع اصطناعي من 240 طالبًا بمولّد ثابت البذرة للوحة المشرف.
-- `DECISIONS.md` — قرارات المنطق والتصميم وسبب كل قرار.
+- **Model training and evaluation:** https://github.com/JoudAlkuraythi/maslak-focus-evaluation
+- **Data cleaning and EDA:** https://github.com/heshay/capstone-data
 
-## الكورسات والاختبارات
-- `src/lib/courses.ts` — 39 درسًا من القنوات الرسمية (Elzero Web School، Alex The Analyst، Corey Schafer)، تحققنا من وجود كل فيديو وإمكانية تضمينه.
-- `src/lib/quizzes.ts` — 159 سؤالًا بالإنجليزية، تُخلط خياراتها عند العرض. النجاح من 70%.
-- `src/lib/practicals.ts` — 18 مهمة عملية. الكود يعمل في المتصفح: Python عبر Pyodide وSQL عبر sql.js، بلا خادم.
-- تقدّم الزائر يُحفظ في متصفحه (`localStorage`).
-- للتحقق من أن كل المهام قابلة للحل: شغّلوا `npm run dev` وافتحوا `/dev/validate` (صفحة للتطوير فقط، لا تُنشر).
+## Team
 
-## مساعد الاختبار العملي (Gemini)
-المساعد يعطي تلميحات فقط ولا يكتب الحل. بدون مفتاح يعمل بتلميحات جاهزة.
-
-| المتغير | القيمة |
-|---|---|
-| `GEMINI_API_KEY` | مفتاح مجاني من Google AI Studio |
-| `GEMINI_MODEL` | اختياري، الافتراضي `gemini-3.5-flash-lite` |
-
-محليًا: ضعوه في ملف `.env.local` (لا يُرفع إلى GitHub).
-
-## النشر على Vercel
-1. سجّلوا في vercel.com بحساب GitHub.
-2. Add New → Project → اختاروا المستودع `maslak` → Import.
-3. في Environment Variables أضيفوا `GEMINI_API_KEY`.
-4. Deploy. الرابط يكون مثل `maslak-xxx.vercel.app`، وكل push لاحق يُنشر تلقائيًا.
+Built by **Group 19** as the AI Capstone Project of the **Samsung Innovation Campus** program.
