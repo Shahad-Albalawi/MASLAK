@@ -125,10 +125,6 @@ node --test src/lib/*.test.ts src/lib/vision/*.test.ts
 | Exported models used in the browser | `public/models/` |
 | Accounts and database rules | `src/lib/cloud/`, `supabase/` |
 
-## Related repositories
-
-- **Model training and evaluation:** https://github.com/JoudAlkuraythi/maslak-focus-evaluation
-- **Data cleaning and EDA:** https://github.com/heshay/capstone-data
 
 ## Team
 
