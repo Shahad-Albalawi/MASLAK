@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ─── Tokens ─────────────────────────────────────────────────────────────── */
+/* «أطلس الليل» — Night Atlas. مسلك means "a path": the identity is a study route drawn over a map,
+   lit by a desk lamp. Light = daylight atlas (cool map paper), dark = night atlas. */
+:root {
+  --bg: #EEF1F7;
+  --surface: #FBFCFE;
+  --surface-2: #F2F5FA;
+  --ink: #111634;
+  --muted: #4F5679;
+  --faint: #7E85A8;
+  --line: #DCE1EC;
+  --line-strong: #C9D0E0;
+
+  --primary: #2E46C4;        /* atlas cobalt */
+  --primary-ink: #1F3296;
+  --primary-soft: #E6EBFB;
+  --primary-2: #6A4FE0;
+
+  --lamp: #E08A1E;           /* desk-lamp amber: progress, arrivals, rewards */
+  --lamp-soft: #FDF0DC;
+  --night: #0B1030;          /* the atlas night, also used on light pages for signature panels */
+  --night-2: #141B45;
+
+  --evidence: #0F8A63;
+  --evidence-soft: #E0F4EC;
+  --earn: #B5650D;
+  --earn-soft: #FDF0DC;
+  --warn: #C2410C;
+  --warn-soft: #FFF0E6;
+  --risk: #D9234B;
+  --risk-soft: #FFE9EF;
+  --info: #0E7CB8;
+  --info-soft: #E1F1FA;
+
+  --shadow-sm: 0 1px 2px rgb(17 22 52 / 0.05);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(17 22 52 / 0.04), 0 10px 28px -14px rgb(17 22 52 / 0.18);
+  --shadow-lg: 0 2px 4px rgb(17 22 52 / 0.05), 0 24px 56px -20px rgb(17 22 52 / 0.35);
+}
+
+[data-theme="dark"] {
+  --bg: #080C24;
+  --surface: #10163A;
+  --surface-2: #171F49;
+  --ink: #EEF0FB;
+  --muted: #A6ACCD;
+  --faint: #7A81A6;
+  --line: #222B58;
+  --line-strong: #303A6E;
+
+  --primary: #8FA2FF;
+  --primary-ink: #C9D2FF;
+  --primary-soft: #1B2457;
+  --primary-2: #B3A1FF;
+
+  --lamp: #FFB547;
+  --lamp-soft: #2E2410;
+  --night: #060A1E;
+  --night-2: #0E1438;
+
+  --evidence: #3DD9A4;
+  --evidence-soft: #0F2E2A;
+  --earn: #FFB547;
+  --earn-soft: #2E2410;
+  --warn: #FB923C;
+  --warn-soft: #2E1D12;
+  --risk: #FB7185;
+  --risk-soft: #2F1422;
+  --info: #4CC3F5;
+  --info-soft: #0F2536;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 28px 60px -18px rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-2: var(--primary-2);
+  --color-evidence: var(--evidence);
+  --color-evidence-soft: var(--evidence-soft);
+  --color-earn: var(--earn);
+  --color-earn-soft: var(--earn-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-lamp: var(--lamp);
+  --color-lamp-soft: var(--lamp-soft);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --font-display: var(--font-display-ar), var(--font-arabic), system-ui, sans-serif;
+  --font-sans: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --shadow-card: var(--shadow);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-float: var(--shadow-lg);
+  --radius-card: 16px;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+html { background: var(--bg); color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Latin/technical terms inside Arabic text */
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+::selection { background: color-mix(in oklab, var(--primary) 25%, transparent); }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+
+/* Thin, quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* ─── Night Atlas motifs ─────────────────────────────────────────────────── */
+/* contour lines, like a topographic map; tinted by currentColor-free data URI, very faint */
+.atlas-contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480'%3E%3Cg fill='none' stroke='%238FA2FF' stroke-opacity='0.13' stroke-width='1'%3E%3Cpath d='M-20 120 C 80 60 160 180 260 110 S 420 40 500 100'/%3E%3Cpath d='M-20 160 C 90 100 170 220 270 150 S 430 80 500 140'/%3E%3Cpath d='M-20 205 C 100 145 180 265 280 195 S 440 125 500 185'/%3E%3Cpath d='M-20 300 C 70 260 150 360 250 300 S 410 230 500 290'/%3E%3Cpath d='M-20 345 C 80 305 160 405 260 345 S 420 275 500 335'/%3E%3Cpath d='M-20 395 C 90 355 170 455 270 395 S 430 325 500 385'/%3E%3Ccircle cx='360' cy='250' r='26'/%3E%3Ccircle cx='360' cy='250' r='48'/%3E%3Ccircle cx='110' cy='60' r='18'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 480px 480px;
+}
+/* a signature night panel: deep ink, lamp glow, contours — same in light and dark mode */
+.atlas-night {
+  color: #EEF0FB;
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgb(255 181 71 / 0.16), transparent 60%),
+    radial-gradient(50% 70% at 10% 100%, rgb(143 162 255 / 0.14), transparent 60%),
+    var(--night);
+}
+.font-display { font-family: var(--font-display); }
+/* a dotted route line used as a divider / progress rail */
+.route-dots { background-image: radial-gradient(circle, currentColor 1.4px, transparent 1.6px); background-size: 10px 4px; background-repeat: repeat-x; background-position: center; }
+@keyframes route-draw { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+.route-draw { stroke-dasharray: var(--len, 1200); animation: route-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
+@keyframes node-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.node-pop { transform-box: fill-box; transform-origin: center; animation: node-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Signature glow behind the Digital Twin */
+.twin-glow {
+  background:
+    radial-gradient(60% 60% at 50% 50%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 70% 30%, color-mix(in oklab, var(--primary-2) 16%, transparent), transparent 70%);
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+/* Study journey: the current city pings, a previewed route marches */
+@keyframes jr-ping { from { r: 8; opacity: 0.9; } to { r: 22; opacity: 0; } }
+.jr-ping { animation: jr-ping 1.8s ease-out infinite; }
+@keyframes jr-march { to { stroke-dashoffset: -44; } }
+.jr-preview { animation: jr-march 1.2s linear infinite; }
+
+/* Study around the world: globe labels, loader and hub emblems */
+.globe-label { transform: translate(-50%, -150%); white-space: nowrap; font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  color: #F2F3FA; padding: 2px 10px; border-radius: 999px; background: rgb(11 16 48 / 0.72); border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(6px); pointer-events: none; }
+.globe-label-to { color: #0B1030; background: #FFB547; border-color: #FFB547; }
+@keyframes globe-spin { to { transform: rotate(360deg); } }
+.globe-loader { width: 56px; height: 56px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 0.12); border-top-color: #FFB547; animation: globe-spin 0.9s linear infinite; }
+@keyframes hub-dash { to { stroke-dashoffset: -60; } }
+.hub-link { stroke-dasharray: 6 8; animation: hub-dash 1.6s linear infinite; }
+@keyframes hub-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.hub-pulse { animation: hub-pulse 1.8s ease-in-out infinite; } .hub-pulse-2 { animation-delay: 0.9s; }
+.hub-node { animation: hub-pulse 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pulse-dot, .jr-ping, .jr-preview, .hub-link, .hub-pulse, .hub-node, .route-draw, .node-pop { animation: none; }
+  .globe-loader { animation-duration: 3s; }
+}
+
+/* Country dioramas: place names over the island */
+.dio-label { transform: translateY(-50%); font-family: var(--font-sans); font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #0B1030; background: rgb(255 255 255 / 0.88); border-radius: 999px; padding: 2px 10px; box-shadow: 0 4px 14px -6px rgb(11 16 48 / 0.5); }
+.dio-label.dio-locked { color: #6A6F8E; background: rgb(255 255 255 / 0.55); }
+.dio-label.dio-locked::before { content: "🔒 "; }
